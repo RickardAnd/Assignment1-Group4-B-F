@@ -1,6 +1,7 @@
 # Part D — Experiment results and analysis template
 
-Name/group: ________________________     Date: __________
+Name/group: Rickard Andersson, Pär Hedström, Fredrik Domert Eriksson group 4     
+Date: 2026-12-20
 
 All baseline experiments use a ring topology, six alert injections, 0.1 s message latency, 0.5 s retry interval, and seed 42. Do not change these settings when filling this table.
 
