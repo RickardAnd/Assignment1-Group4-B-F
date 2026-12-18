@@ -64,6 +64,9 @@ class GossipNode:
         Increment counters['gossip_received'].
         """
         self.learn(event_ids)
+        received_set = set(event_ids)
+        self.pending[sender].difference_update(received_set)
+        self.sent_unacked[sender].difference_update(received_set)
         self.send(sender, 'ack', {'ids': sorted(set(event_ids))})
         self.counters['gossip_received'] += 1 
 
@@ -74,6 +77,10 @@ class GossipNode:
         self.sent_unacked[sender]. Increment counters['acks_received'].
         Until Part C is implemented, the incoming ACK may be ignored.
         """
+        received_set = set(event_ids)
+        self.pending[sender].difference_update(received_set)
+        self.sent_unacked[sender].difference_update(received_set)
+        self.counters['acks_received'] += 1
         return
 
     def tick(self, now: float) -> None:
@@ -94,7 +101,12 @@ class GossipNode:
             # elapsed since last_sent[peer], resend up to batch_size IDs.
             # Update last_sent and counters['retry_batches']. If the queue
             # is empty or the timeout did not expire, do nothing.
-            pass
+            if self.pending[peer] and (now - self.last_sent[peer]) >= self.retry_interval:
+                retry_batch = sorted(self.pending[peer])[:self.batch_size]
+                self.send(peer, "gossip", {"ids": retry_batch})
+                self.sent_unacked[peer].update(retry_batch)
+                self.last_sent[peer] = now
+                self.counters["retry_batches"] += 1
 
     def update_neighbors(self, new_neighbors: Iterable[str]) -> None:
         """Part B basic membership works. TODO E adds historical catch-up.
