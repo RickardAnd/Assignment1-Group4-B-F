@@ -1,0 +1,6 @@
+scenario,nodes,events,convergence_seconds,recovery_seconds,messages_attempted,messages_dropped,retry_batches,converged
+3 nodes,3,6,0.1,0.1,48,0,0,True
+5 nodes,5,6,0.2,0.2,72,0,0,True
+7 nodes,7,6,0.3,0.3,96,0,0,True
+"5n, 20% loss",5,6,0.2,0.2,87,15,12,True
+"5n, partition",5,6,2.4,0.3,81,29,24,True
