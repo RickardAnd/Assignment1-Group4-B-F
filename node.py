@@ -122,6 +122,24 @@ class GossipNode:
         # Hint: updated - old gives newly connected peers; old - updated
         # gives disconnected peers. The pending queues are per peer.
 
+        # find new or rejoined neighbors (updated - old) and add them
+        for peer in updated - old:
+            # add all larmID that the node knows about.
+            self.pending[peer].update(self.known)
+            # clear old unacknowledged ID:s for this peer.
+            self.sent_unacked[peer].clear()
+            # reset timer
+            self.last_sent[peer] = float("-inf")
+
+        # find disconnected neighbors (old - updated) and delete them
+        for peer in old - updated:
+            # removes the que for peer
+            self.pending.pop(peer, None)
+            # Removes old unacknowledged ID:s for this peer.
+            self.sent_unacked.pop(peer, None)
+             # Remove last_sent timestamp
+            self.last_sent.pop(peer, None)
+
     def snapshot(self) -> dict:
         """Already provided — the visualizer uses node-local state."""
         return {"known": self.read(), "neighbors": list(self.neighbors),
