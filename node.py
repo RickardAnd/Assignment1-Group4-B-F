@@ -77,12 +77,16 @@ class GossipNode:
         self.sent_unacked[sender]. Increment counters['acks_received'].
         Until Part C is implemented, the incoming ACK may be ignored.
         """
+        # convert incoming list of ack ID:s to a set
         received_set = set(event_ids)
+        # deletes "received_set" from specific sender/peer, from self.pending
         self.pending[sender].difference_update(received_set)
+        # deletes "received_set" from specific sender/peer, from self.sent_unacked
         self.sent_unacked[sender].difference_update(received_set)
+        # counter for every received ack
         self.counters['acks_received'] += 1
-        return
-
+       
+    
     def tick(self, now: float) -> None:
         """Part B starter sends *new* gossip. TODO C adds retransmission.
 
@@ -101,11 +105,18 @@ class GossipNode:
             # elapsed since last_sent[peer], resend up to batch_size IDs.
             # Update last_sent and counters['retry_batches']. If the queue
             # is empty or the timeout did not expire, do nothing.
+
+            # Retry block, IF still unacked ID:s, AND more than 0,5 sec time has passed (self.retry_interval).
             if self.pending[peer] and (now - self.last_sent[peer]) >= self.retry_interval:
+                # Store ID:s in retry_batch sorted in batch_size
                 retry_batch = sorted(self.pending[peer])[:self.batch_size]
+                # Send the gossip AGAIN
                 self.send(peer, "gossip", {"ids": retry_batch})
+                # stores them in sent_unacked for tracking.
                 self.sent_unacked[peer].update(retry_batch)
+                # reset the timer. No spam before 0,5 sec.
                 self.last_sent[peer] = now
+                # count retries for statistics.
                 self.counters["retry_batches"] += 1
 
     def update_neighbors(self, new_neighbors: Iterable[str]) -> None:
