@@ -8,7 +8,6 @@ class LogicalClock:
 
     def local_event(self) -> int:
         """TODO F1: increment this node's logical clock; return the value."""
-        raise NotImplementedError("TODO F1: local Lamport event")
         # add 1 to local-clock for a local event
         self.value += 1
         # return new clock value
@@ -16,9 +15,8 @@ class LogicalClock:
 
     def receive_message(self, received_clock: int) -> int:
         """TODO F2: use max(local value, received_clock) + 1; return value."""
-        raise NotImplementedError("TODO F2: Lamport message receive")
         # update new value to the clock after receiving messages, with max value.
-        self.value = max(self.value, self.clock) + 1
+        self.value = max(self.value, received_clock) + 1
         # return new clock value
         return self.value
         
