@@ -8,7 +8,6 @@ from xml.sax.saxutils import escape
 
 from scenarios import create_scale_case
 
-
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "output"
 

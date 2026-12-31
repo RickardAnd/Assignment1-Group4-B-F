@@ -139,8 +139,8 @@ class GossipNode:
             self.pending[peer].update(self.known)
             # clear old unacknowledged ID:s for this peer.
             self.sent_unacked[peer].clear()
-            # reset timer
-            self.last_sent[peer] = float("-inf")
+            # reset timer so "def tick" sends it quickly
+            self.last_sent[peer] = 0.0
 
         # find disconnected neighbors (old - updated) and delete them
         for peer in old - updated:
